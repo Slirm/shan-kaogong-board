@@ -45,33 +45,45 @@
     <!-- 管理主区域 -->
     <template v-else>
       <nav class="admin-tabs">
-        <button type="button" class="btn" :class="{ 'btn-primary': tab === 'codes' }" @click="tab = 'codes'">
-          1. 私域卡密管理
-        </button>
-        <button
-          v-if="IS_SERVERLESS"
-          type="button"
-          class="btn"
-          :class="{ 'btn-primary': tab === 'monitor' }"
-          @click="openMonitorTab"
-        >
-          2. 飞书公告哨兵
-        </button>
-        <template v-if="!IS_SERVERLESS">
+        <template v-if="IS_SERVERLESS">
+          <button type="button" class="btn" :class="{ 'btn-primary': tab === 'codes' }" @click="tab = 'codes'">
+            1. 私域卡密管理
+          </button>
+          <button type="button" class="btn" :class="{ 'btn-primary': tab === 'monitor' }" @click="openMonitorTab">
+            2. 飞书公告哨兵
+          </button>
+        </template>
+        <template v-else>
           <button type="button" class="btn" :class="{ 'btn-primary': tab === 'excel' }" @click="tab = 'excel'">
-            2. 官方 Excel 职位表导入
+            1. Excel/ZIP 职位表导入
           </button>
           <button type="button" class="btn" :class="{ 'btn-primary': tab === 'ann' }" @click="tab = 'ann'">
-            3. 发布招考公告
+            2. 维护招考公告
           </button>
           <button type="button" class="btn" :class="{ 'btn-primary': tab === 'scrape' }" @click="openScrapeTab">
-            4. 官网公告自动巡检
+            3. 官网公告巡检
           </button>
         </template>
       </nav>
       <p v-if="IS_SERVERLESS" class="serverless-hint">
-        当前运行在 Cloudflare 零成本线上模式：可在此管理卡密与飞书定时巡检哨兵；更新省考职位表请在本地后台导入 Excel/ZIP 后执行 <code>export_serverless_data.py</code> 与 <code>npm.cmd run upload:kv</code> 同步至云端 KV。
+        当前运行在 Cloudflare 零成本线上模式：可在此管理卡密与飞书定时巡检哨兵；更新省考职位表请在本地后台导入后点「一键同步到公网」。
       </p>
+      <div v-else class="card publish-bar">
+        <div>
+          <strong>本地数据加工模式</strong>
+          <p class="admin-sub">导入新省份 Excel/ZIP 或维护招考公告后，点右侧按钮即可直接同步到公网看板（发卡密请前往公网后台）。</p>
+        </div>
+        <button
+          type="button"
+          class="btn btn-primary"
+          :disabled="publishing"
+          @click="publishToCloud"
+        >
+          {{ publishing ? '正在导出并上传到公网 KV（约 30 秒）...' : '🚀 一键导出并同步到公网' }}
+        </button>
+      </div>
+      <p v-if="!IS_SERVERLESS && publishMsg" class="msg-ok" style="margin-top: 0;">{{ publishMsg }}</p>
+      <p v-if="!IS_SERVERLESS && publishErr" class="msg-err" style="margin-top: 0;">{{ publishErr }}</p>
 
       <!-- Tab 1: 卡密管理 -->
       <section v-if="tab === 'codes'" class="admin-section">
@@ -494,7 +506,10 @@ useFormAriaSync(loginFormRef)
 const loggedIn = ref(false)
 const tokenInput = ref('')
 const loginError = ref('')
-const tab = ref('codes')
+const tab = ref(IS_SERVERLESS ? 'codes' : 'excel')
+const publishing = ref(false)
+const publishMsg = ref('')
+const publishErr = ref('')
 
 const codes = ref([])
 const generating = ref(false)
@@ -779,12 +794,31 @@ const runCloudMonitor = async (testPush = false) => {
   }
 }
 
+const publishToCloud = async () => {
+  publishing.value = true
+  publishMsg.value = ''
+  publishErr.value = ''
+  try {
+    const res = await apiFetch('/api/admin/serverless/publish', {
+      method: 'POST',
+      admin: true,
+    })
+    publishMsg.value = res.message || '已成功同步到公网 Cloudflare KV，买家刷新页面即可生效！'
+  } catch (err) {
+    publishErr.value = err.message || '同步到公网失败，请检查网络或 Wrangler 登录状态'
+  } finally {
+    publishing.value = false
+  }
+}
+
 onMounted(async () => {
   if (getAdminToken()) {
     try {
       await apiFetch('/api/admin/login', { method: 'POST', admin: true })
       loggedIn.value = true
-      await loadCodes()
+      if (IS_SERVERLESS) {
+        await loadCodes()
+      }
     } catch {
       setAdminToken('')
     }
@@ -902,4 +936,12 @@ onMounted(async () => {
 .msg-ok { margin: 10px 0 0; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--success-bg); color: var(--success); font-size: 0.86rem; }
 .msg-err { margin: 10px 0 0; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--danger-bg); color: var(--danger); font-size: 0.86rem; }
 .serverless-hint { margin: 0; padding: 10px 14px; border-radius: var(--radius-sm); background: var(--primary-soft); color: var(--primary); font-size: 0.84rem; }
+.publish-bar {
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
 </style>

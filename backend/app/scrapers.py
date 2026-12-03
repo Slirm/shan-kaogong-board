@@ -30,8 +30,8 @@ SCRAPE_SOURCES: List[Dict[str, str]] = [
     {
         "region_code": "hainan",
         "region_name": "海南省",
-        "source_name": "海南省考试局",
-        "url": "http://ea.hainan.gov.cn/",
+        "source_name": "海南省考试局公务员专栏",
+        "url": "https://ea.hainan.gov.cn/ywdt/gwyks/",
         "exam_type": "省考",
         "mode": "html",
     },

@@ -316,6 +316,48 @@ def export_serverless_json(_: bool = Depends(require_admin)):
     return export_serverless_bundle()
 
 
+@router.post("/serverless/publish")
+def publish_serverless_to_kv(_: bool = Depends(require_admin)):
+    """一键将本地 SQLite 最新岗位与公告导出为分片 JSON，并直接上传同步到 Cloudflare KV。"""
+    import subprocess
+    from pathlib import Path
+    from export_serverless_data import export_serverless_bundle
+
+    summary = export_serverless_bundle()
+    cf_dir = Path(__file__).resolve().parents[3] / "cloudflare"
+    script_path = cf_dir / "scripts" / "upload-kv.mjs"
+    if not script_path.exists():
+        raise HTTPException(status_code=500, detail=f"未找到上传脚本：{script_path}")
+
+    try:
+        proc = subprocess.run(
+            ["node", str(script_path)],
+            cwd=str(cf_dir),
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=180,
+        )
+    except subprocess.TimeoutExpired:
+        raise HTTPException(status_code=504, detail="上传 Cloudflare KV 超时（超过 180 秒），请检查网络后重试")
+    except FileNotFoundError:
+        raise HTTPException(status_code=500, detail="未检测到 Node.js 环境，无法执行同步脚本")
+
+    if proc.returncode != 0:
+        err_tail = (proc.stderr or proc.stdout or "").strip()[-400:]
+        raise HTTPException(status_code=500, detail=f"上传 Cloudflare KV 失败：{err_tail}")
+
+    return {
+        "ok": True,
+        "exported": summary,
+        "message": (
+            f"已成功同步 {summary['total_positions']} 条岗位与 {summary['total_announcements']} 条公告"
+            f"（共 {summary['region_files']} 个分片）到公网 Cloudflare KV！"
+        ),
+    }
+
+
 @router.post("/batch-import")
 async def batch_import_package(
     file: UploadFile = File(...),

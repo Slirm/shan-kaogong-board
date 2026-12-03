@@ -30,5 +30,5 @@ TARGET_REGIONS = [
     {"code": "shandong", "name": "山东省", "short": "山东", "portal_url": "https://www.dtdjzx.gov.cn/"},
     {"code": "sichuan", "name": "四川省", "short": "四川", "portal_url": "https://www.scpta.com.cn/"},
     {"code": "henan", "name": "河南省", "short": "河南", "portal_url": "http://www.hnrsks.com/"},
-    {"code": "hainan", "name": "海南省", "short": "海南", "portal_url": "https://www.nanhaixf.gov.cn/"},
+    {"code": "hainan", "name": "海南省", "short": "海南", "portal_url": "https://ea.hainan.gov.cn/ywdt/gwyks/"},
 ]
