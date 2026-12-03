@@ -48,6 +48,15 @@
         <button type="button" class="btn" :class="{ 'btn-primary': tab === 'codes' }" @click="tab = 'codes'">
           1. 私域卡密管理
         </button>
+        <button
+          v-if="IS_SERVERLESS"
+          type="button"
+          class="btn"
+          :class="{ 'btn-primary': tab === 'monitor' }"
+          @click="openMonitorTab"
+        >
+          2. 飞书公告哨兵
+        </button>
         <template v-if="!IS_SERVERLESS">
           <button type="button" class="btn" :class="{ 'btn-primary': tab === 'excel' }" @click="tab = 'excel'">
             2. 官方 Excel 职位表导入
@@ -61,7 +70,7 @@
         </template>
       </nav>
       <p v-if="IS_SERVERLESS" class="serverless-hint">
-        当前运行在 Serverless 零成本线上模式：可在此直接批量生成/管理卡密；更新省考职位表请在本地加工厂导入 Excel 后执行 <code>npm run upload:data</code> 同步至 R2。
+        当前运行在 Cloudflare 零成本线上模式：可在此管理卡密与飞书定时巡检哨兵；更新省考职位表请在本地后台导入 Excel/ZIP 后执行 <code>export_serverless_data.py</code> 与 <code>npm.cmd run upload:kv</code> 同步至云端 KV。
       </p>
 
       <!-- Tab 1: 卡密管理 -->
@@ -394,6 +403,67 @@
           </div>
         </div>
       </section>
+
+      <!-- Serverless Tab 2: 云端飞书公告哨兵 -->
+      <section v-if="IS_SERVERLESS && tab === 'monitor'" class="admin-section">
+        <div class="card panel-pad">
+          <div class="panel-head">
+            <div>
+              <h2>云端官网公告定时哨兵（飞书推送）</h2>
+              <p class="admin-sub">
+                巡检计划：{{ monitorStatus?.schedule || '每年 10月~次年3月 每天 05:00（北京时间）' }}
+                · 飞书通道：
+                <span :class="monitorStatus?.channels?.feishu ? 'badge badge-matched' : 'badge badge-unmatched'">
+                  {{ monitorStatus?.channels?.feishu ? '已配置' : '未配置' }}
+                </span>
+              </p>
+            </div>
+            <div class="ops">
+              <button type="button" class="btn btn-sm" :disabled="monitorRunning" @click="runCloudMonitor(false)">
+                {{ monitorRunning ? '巡检中...' : '立即巡检' }}
+              </button>
+              <button type="button" class="btn btn-primary btn-sm" :disabled="monitorRunning" @click="runCloudMonitor(true)">
+                发送飞书测试卡片
+              </button>
+            </div>
+          </div>
+
+          <p v-if="monitorMsg" class="msg-ok">{{ monitorMsg }}</p>
+          <p v-if="monitorErr" class="msg-err">{{ monitorErr }}</p>
+
+          <div v-if="monitorStatus?.last_run" class="simple-table-wrap" style="margin-top: 14px;">
+            <p class="admin-sub" style="margin-bottom: 10px;">
+              最近巡检时间（北京时间）：<strong>{{ monitorStatus.last_run.ran_at }}</strong>
+              · 成功接入 {{ monitorStatus.last_run.sources_ok }} / {{ monitorStatus.last_run.sources_total }} 个官网
+              · 本次新发现 {{ monitorStatus.last_run.new_count }} 条
+            </p>
+            <table class="simple-table">
+              <thead>
+                <tr>
+                  <th>省份</th>
+                  <th>官方来源</th>
+                  <th>状态</th>
+                  <th>说明</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="s in monitorStatus.last_run.sites || []" :key="s.source">
+                  <td><strong>{{ s.region }}</strong></td>
+                  <td>{{ s.source }}</td>
+                  <td>
+                    <span v-if="s.ok" class="badge badge-matched">抓取正常</span>
+                    <span v-else class="badge badge-review">访问受限/超时</span>
+                  </td>
+                  <td>
+                    {{ s.ok ? `识别到 ${s.found} 条公告，新增 ${s.added} 条` : s.error }}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p v-else class="admin-sub" style="margin-top: 12px;">暂无巡检记录，点击右上角「立即巡检」可马上查看。</p>
+        </div>
+      </section>
     </template>
   </main>
 </template>
@@ -468,6 +538,10 @@ const annMsg = ref('')
 const scrapeSources = ref([])
 const scrapeSchedule = ref('每日 09:30 / 17:30 自动低频巡检')
 const scraping = ref(false)
+const monitorStatus = ref(null)
+const monitorRunning = ref(false)
+const monitorMsg = ref('')
+const monitorErr = ref('')
 const scrapeMsg = ref('')
 
 const loadScrapeStatus = async () => {
@@ -668,6 +742,43 @@ const submitAnnouncement = async () => {
   annForm.title = ''
 }
 
+const loadMonitorStatus = async () => {
+  try {
+    monitorStatus.value = await apiFetch('/api/admin/monitor/status', { admin: true })
+  } catch (err) {
+    monitorErr.value = err.message || '获取哨兵状态失败'
+  }
+}
+
+const openMonitorTab = async () => {
+  tab.value = 'monitor'
+  monitorMsg.value = ''
+  monitorErr.value = ''
+  await loadMonitorStatus()
+}
+
+const runCloudMonitor = async (testPush = false) => {
+  monitorRunning.value = true
+  monitorMsg.value = ''
+  monitorErr.value = ''
+  try {
+    const res = await apiFetch('/api/admin/monitor/run', {
+      method: 'POST',
+      admin: true,
+      body: { test_push: testPush },
+    })
+    await loadMonitorStatus()
+    const pushed = res.notify?.sent?.length ? `（已推送至：${res.notify.sent.join(', ')}）` : ''
+    monitorMsg.value = testPush
+      ? `测试卡片已发送！本次成功巡检 ${res.sources_ok}/${res.sources_total} 个官网${pushed}`
+      : `巡检完成：成功 ${res.sources_ok}/${res.sources_total} 个官网，新发现 ${res.new_count} 条公告${pushed}`
+  } catch (err) {
+    monitorErr.value = err.message || '巡检执行失败'
+  } finally {
+    monitorRunning.value = false
+  }
+}
+
 onMounted(async () => {
   if (getAdminToken()) {
     try {
@@ -683,6 +794,7 @@ onMounted(async () => {
 
 <style scoped>
 .admin-shell {
+  min-height: 100dvh;
   max-width: 1120px;
   margin: 0 auto;
   padding: 20px 16px 40px;
