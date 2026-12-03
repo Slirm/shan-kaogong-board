@@ -68,7 +68,7 @@
       <p v-if="IS_SERVERLESS" class="serverless-hint">
         当前运行在 Cloudflare 零成本线上模式：可在此管理卡密与飞书定时巡检哨兵；更新省考职位表请在本地后台导入后点「一键同步到公网」。
       </p>
-      <div v-else class="card publish-bar">
+      <div v-else-if="tab === 'excel'" class="card publish-bar">
         <div>
           <strong>本地数据加工模式</strong>
           <p class="admin-sub">导入新省份 Excel/ZIP 或维护招考公告后，点右侧按钮即可直接同步到公网看板（发卡密请前往公网后台）。</p>
@@ -82,8 +82,8 @@
           {{ publishing ? '正在导出并上传到公网 KV（约 30 秒）...' : '🚀 一键导出并同步到公网' }}
         </button>
       </div>
-      <p v-if="!IS_SERVERLESS && publishMsg" class="msg-ok" style="margin-top: 0;">{{ publishMsg }}</p>
-      <p v-if="!IS_SERVERLESS && publishErr" class="msg-err" style="margin-top: 0;">{{ publishErr }}</p>
+      <p v-if="!IS_SERVERLESS && tab === 'excel' && publishMsg" class="msg-ok" style="margin-top: 0;">{{ publishMsg }}</p>
+      <p v-if="!IS_SERVERLESS && tab === 'excel' && publishErr" class="msg-err" style="margin-top: 0;">{{ publishErr }}</p>
 
       <!-- Tab 1: 卡密管理 -->
       <section v-if="tab === 'codes'" class="admin-section">
