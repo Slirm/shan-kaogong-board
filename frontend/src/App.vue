@@ -1,0 +1,282 @@
+<template>
+  <!-- 管理员工作台模式 -->
+  <AdminPanel v-if="viewMode === 'admin'" @back="exitAdmin" />
+
+  <!-- 自动校验本地缓存激活码中，避免闪现登录框 -->
+  <div v-else-if="checkingAuth" class="auth-loading">
+    正在恢复授权状态...
+  </div>
+
+  <!-- 未验码：纯卡密门禁 -->
+  <AccessGate
+    v-else-if="!accessInfo"
+    @unlocked="onUnlocked"
+  />
+
+  <!-- 已验码：考生主看板 -->
+  <div v-else class="app-shell">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <span class="brand-badge" aria-hidden="true">公</span>
+          <div>
+            <strong>考公省考智能选岗看板</strong>
+            <div class="access-meta">已授权：{{ accessInfo.code }}</div>
+          </div>
+        </div>
+
+        <nav class="main-nav" aria-label="主导航">
+          <button
+            type="button"
+            class="nav-btn"
+            :class="{ active: activeTab === 'positions' }"
+            @click="jumpTarget = null; activeTab = 'positions'"
+          >
+            智能选岗
+          </button>
+          <button
+            type="button"
+            class="nav-btn"
+            :class="{ active: activeTab === 'announcements' }"
+            @click="activeTab = 'announcements'"
+          >
+            招考公告
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <template v-if="activeTab === 'positions'">
+        <ProfileBar
+          :profile="profile"
+          :major-suggestions="majorSuggestions"
+          @reset="resetProfile"
+        />
+        <PositionBoard
+          :regions="regions"
+          :available-years="availableYears"
+          :default-year="defaultYear"
+          :profile="profile"
+          :initial-jump="jumpTarget"
+          :favorite-count="favorites.length"
+          :is-favorited="isFavorited"
+          @inspect="openDetail"
+          @toggle-favorite="toggleFavorite"
+          @open-compare="openCompare"
+        />
+      </template>
+
+      <AnnouncementTab
+        v-else
+        :announcements="announcements"
+        :regions="regions"
+        :default-year="defaultYear"
+        @jump-region="handleJumpRegion"
+      />
+    </main>
+
+    <PositionDialog
+      ref="dialogCompRef"
+      :mode="dialogMode"
+      :position="activePosition"
+      :compare-items="favorites"
+      :is-favorited="activePosition ? isFavorited(activePosition.id) : false"
+      @toggle-favorite="toggleFavorite"
+      @remove-favorite="toggleFavorite"
+    />
+  </div>
+</template>
+
+<script setup>
+import { defineAsyncComponent, onMounted, ref } from 'vue'
+import { apiFetch, getAccessToken, setAccessToken } from './api/client'
+import { clearDataCache, loadBoardBootstrap } from './services/dataService'
+import { useProfile } from './composables/useProfile'
+import AccessGate from './components/AccessGate.vue'
+import ProfileBar from './components/ProfileBar.vue'
+import PositionBoard from './components/PositionBoard.vue'
+import AnnouncementTab from './components/AnnouncementTab.vue'
+import PositionDialog from './components/PositionDialog.vue'
+
+// 路由级代码分割：普通买家访问看板时不下载管理后台代码，减轻首屏体积
+const AdminPanel = defineAsyncComponent(() => import('./components/AdminPanel.vue'))
+
+const { profile, favorites, toggleFavorite, isFavorited, resetProfile } = useProfile()
+
+const ADMIN_ENTRY_KEY = (import.meta.env.VITE_ADMIN_ENTRY || 'kaogong-admin').trim()
+const hasAdminEntry = () => new URLSearchParams(window.location.search).get('ops') === ADMIN_ENTRY_KEY
+
+const viewMode = ref(hasAdminEntry() ? 'admin' : 'board')
+const accessInfo = ref(null)
+const checkingAuth = ref(Boolean(getAccessToken()) && !hasAdminEntry())
+const activeTab = ref('positions')
+const jumpTarget = ref(null)
+
+const regions = ref([])
+const availableYears = ref([2027])
+const defaultYear = ref(2027)
+const announcements = ref([])
+const majorSuggestions = ref([])
+
+const dialogCompRef = ref(null)
+const dialogMode = ref('detail')
+const activePosition = ref(null)
+
+const loadBaseData = async () => {
+  const data = await loadBoardBootstrap()
+  regions.value = data.regions
+  availableYears.value = data.availableYears || [2027]
+  defaultYear.value = data.defaultYear || 2027
+  announcements.value = data.announcements
+  majorSuggestions.value = data.majors
+}
+
+const onUnlocked = async (info) => {
+  accessInfo.value = info
+  await loadBaseData()
+}
+
+const exitAdmin = async () => {
+  viewMode.value = 'board'
+  if (hasAdminEntry()) {
+    window.history.replaceState({}, '', window.location.pathname)
+  }
+  if (accessInfo.value) {
+    clearDataCache()
+    await loadBaseData()
+  }
+}
+
+const openDetail = (pos) => {
+  dialogMode.value = 'detail'
+  activePosition.value = pos
+  dialogCompRef.value?.open()
+}
+
+const openCompare = () => {
+  dialogMode.value = 'compare'
+  dialogCompRef.value?.open()
+}
+
+const handleJumpRegion = (payload) => {
+  if (typeof payload === 'string') {
+    jumpTarget.value = { code: payload, year: null, ts: Date.now() }
+  } else if (payload?.code) {
+    jumpTarget.value = { code: payload.code, year: payload.year || null, ts: Date.now() }
+  }
+  activeTab.value = 'positions'
+}
+
+onMounted(async () => {
+  if (getAccessToken()) {
+    try {
+      const me = await apiFetch('/api/access/me')
+      accessInfo.value = me
+      await loadBaseData()
+    } catch (err) {
+      // 仅在服务端明确返回未授权/已失效（401/403）时清理缓存，避免弱网波动导致用户重输卡密
+      if (err?.status === 401 || err?.status === 403) {
+        setAccessToken('')
+      }
+    } finally {
+      checkingAuth.value = false
+    }
+  } else {
+    checkingAuth.value = false
+  }
+})
+</script>
+
+<style scoped>
+.auth-loading {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  color: var(--text-muted);
+  font-size: 0.92rem;
+}
+
+.app-shell {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--topbar-bg);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+}
+
+.topbar-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-badge {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 0.96rem;
+  box-shadow: 0 4px 12px rgb(37 99 235 / 0.3);
+}
+
+.access-meta {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.main-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.nav-btn {
+  padding: 6px 14px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.nav-btn.active {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.main-content {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 16px 16px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+</style>

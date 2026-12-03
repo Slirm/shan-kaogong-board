@@ -1,0 +1,728 @@
+/* ============================================================
+   Modern Web Guidance: dark-mode (color-scheme + light-dark() with fallback)
+   ============================================================ */
+:root {
+  color-scheme: light dark;
+
+  --bg-light: #f1f5f9;
+  --bg-dark: #0b1120;
+  --surface-light: #ffffff;
+  --surface-dark: #111a2e;
+  --surface-muted-light: #f8fafc;
+  --surface-muted-dark: #172238;
+  --surface-hover-light: #eef4ff;
+  --surface-hover-dark: #1c2a45;
+  --row-stripe-light: #fafcff;
+  --row-stripe-dark: rgb(255 255 255 / 0.018);
+  --border-light: #e2e8f0;
+  --border-dark: #22304a;
+  --border-strong-light: #cbd5e1;
+  --border-strong-dark: #334566;
+  --text-light: #0f172a;
+  --text-dark: #f1f5f9;
+  --text-secondary-light: #475569;
+  --text-secondary-dark: #cbd5e1;
+  --text-muted-light: #64748b;
+  --text-muted-dark: #8ea0bc;
+  --primary-light: #2563eb;
+  --primary-dark: #60a5fa;
+  --primary-hover-light: #1d4ed8;
+  --primary-hover-dark: #3b82f6;
+  --primary-soft-light: #eff6ff;
+  --primary-soft-dark: rgb(59 130 246 / 0.16);
+  --primary-ink-light: #ffffff;
+  --primary-ink-dark: #0b1120;
+  --success-light: #059669;
+  --success-dark: #34d399;
+  --success-bg-light: #ecfdf5;
+  --success-bg-dark: rgb(16 185 129 / 0.14);
+  --warning-light: #d97706;
+  --warning-dark: #fbbf24;
+  --warning-bg-light: #fffbeb;
+  --warning-bg-dark: rgb(245 158 11 / 0.14);
+  --warning-border-light: #fde68a;
+  --warning-border-dark: rgb(245 158 11 / 0.35);
+  --danger-light: #e11d48;
+  --danger-dark: #fb7185;
+  --danger-bg-light: #fff1f2;
+  --danger-bg-dark: rgb(244 63 94 / 0.14);
+  --topbar-bg-light: rgb(255 255 255 / 0.86);
+  --topbar-bg-dark: rgb(11 17 32 / 0.84);
+  --scrollbar-thumb-light: #cbd5e1;
+  --scrollbar-thumb-dark: #334566;
+  --scrollbar-track-light: transparent;
+  --scrollbar-track-dark: transparent;
+
+  --bg: var(--bg-light);
+  --surface: var(--surface-light);
+  --surface-muted: var(--surface-muted-light);
+  --surface-hover: var(--surface-hover-light);
+  --row-stripe: var(--row-stripe-light);
+  --border: var(--border-light);
+  --border-strong: var(--border-strong-light);
+  --text: var(--text-light);
+  --text-secondary: var(--text-secondary-light);
+  --text-muted: var(--text-muted-light);
+  --primary: var(--primary-light);
+  --primary-hover: var(--primary-hover-light);
+  --primary-soft: var(--primary-soft-light);
+  --primary-ink: var(--primary-ink-light);
+  --success: var(--success-light);
+  --success-bg: var(--success-bg-light);
+  --warning: var(--warning-light);
+  --warning-bg: var(--warning-bg-light);
+  --warning-border: var(--warning-border-light);
+  --danger: var(--danger-light);
+  --danger-bg: var(--danger-bg-light);
+  --topbar-bg: var(--topbar-bg-light);
+  --scrollbar-thumb: var(--scrollbar-thumb-light);
+  --scrollbar-track: var(--scrollbar-track-light);
+
+  --radius: 14px;
+  --radius-sm: 9px;
+  --shadow-sm: 0 1px 3px rgb(15 23 42 / 0.06), 0 1px 2px rgb(15 23 42 / 0.04);
+  --shadow-md: 0 12px 32px -8px rgb(15 23 42 / 0.24);
+
+  /* Fallback for browsers without light-dark() */
+  @media (prefers-color-scheme: dark) {
+    --bg: var(--bg-dark);
+    --surface: var(--surface-dark);
+    --surface-muted: var(--surface-muted-dark);
+    --surface-hover: var(--surface-hover-dark);
+    --row-stripe: var(--row-stripe-dark);
+    --border: var(--border-dark);
+    --border-strong: var(--border-strong-dark);
+    --text: var(--text-dark);
+    --text-secondary: var(--text-secondary-dark);
+    --text-muted: var(--text-muted-dark);
+    --primary: var(--primary-dark);
+    --primary-hover: var(--primary-hover-dark);
+    --primary-soft: var(--primary-soft-dark);
+    --primary-ink: var(--primary-ink-dark);
+    --success: var(--success-dark);
+    --success-bg: var(--success-bg-dark);
+    --warning: var(--warning-dark);
+    --warning-bg: var(--warning-bg-dark);
+    --warning-border: var(--warning-border-dark);
+    --danger: var(--danger-dark);
+    --danger-bg: var(--danger-bg-dark);
+    --topbar-bg: var(--topbar-bg-dark);
+    --scrollbar-thumb: var(--scrollbar-thumb-dark);
+    --scrollbar-track: var(--scrollbar-track-dark);
+    --shadow-sm: 0 2px 8px rgb(0 0 0 / 0.28), inset 0 1px 0 rgb(255 255 255 / 0.04);
+  }
+
+  /* Modern light-dark() tokens */
+  @supports (color: light-dark(white, black)) {
+    --bg: light-dark(var(--bg-light), var(--bg-dark));
+    --surface: light-dark(var(--surface-light), var(--surface-dark));
+    --surface-muted: light-dark(var(--surface-muted-light), var(--surface-muted-dark));
+    --surface-hover: light-dark(var(--surface-hover-light), var(--surface-hover-dark));
+    --row-stripe: light-dark(var(--row-stripe-light), var(--row-stripe-dark));
+    --border: light-dark(var(--border-light), var(--border-dark));
+    --border-strong: light-dark(var(--border-strong-light), var(--border-strong-dark));
+    --text: light-dark(var(--text-light), var(--text-dark));
+    --text-secondary: light-dark(var(--text-secondary-light), var(--text-secondary-dark));
+    --text-muted: light-dark(var(--text-muted-light), var(--text-muted-dark));
+    --primary: light-dark(var(--primary-light), var(--primary-dark));
+    --primary-hover: light-dark(var(--primary-hover-light), var(--primary-hover-dark));
+    --primary-soft: light-dark(var(--primary-soft-light), var(--primary-soft-dark));
+    --primary-ink: light-dark(var(--primary-ink-light), var(--primary-ink-dark));
+    --success: light-dark(var(--success-light), var(--success-dark));
+    --success-bg: light-dark(var(--success-bg-light), var(--success-bg-dark));
+    --warning: light-dark(var(--warning-light), var(--warning-dark));
+    --warning-bg: light-dark(var(--warning-bg-light), var(--warning-bg-dark));
+    --warning-border: light-dark(var(--warning-border-light), var(--warning-border-dark));
+    --danger: light-dark(var(--danger-light), var(--danger-dark));
+    --danger-bg: light-dark(var(--danger-bg-light), var(--danger-bg-dark));
+    --topbar-bg: light-dark(var(--topbar-bg-light), var(--topbar-bg-dark));
+    --scrollbar-thumb: light-dark(var(--scrollbar-thumb-light), var(--scrollbar-thumb-dark));
+    --scrollbar-track: light-dark(var(--scrollbar-track-light), var(--scrollbar-track-dark));
+  }
+
+  accent-color: var(--primary);
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+@supports not (scrollbar-color: auto) {
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  background-color: var(--bg);
+  background-image: radial-gradient(ellipse 80% 420px at 50% -140px, color-mix(in srgb, var(--primary) 11%, transparent), transparent);
+  background-attachment: fixed;
+  color: var(--text);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: var(--primary);
+  text-decoration: none;
+}
+a:hover {
+  text-decoration: underline;
+}
+
+/* Visually hidden live region utility (Modern Web Guidance) */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* ============================================================
+   Modern Web Guidance: Native <dialog> & prevent-page-scroll
+   ============================================================ */
+dialog.app-dialog {
+  width: min(760px, calc(100vw - 24px));
+  max-height: min(86dvh, 840px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.35);
+}
+
+dialog.app-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: rgb(15 23 42 / 0.56);
+  backdrop-filter: blur(2px);
+}
+
+.dialog-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--border);
+}
+
+.dialog-header h1 {
+  margin: 0;
+  font-size: 1.15rem;
+  line-height: 1.35;
+}
+
+.dialog-body {
+  padding: 18px 22px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 14px 22px;
+  border-top: 1px solid var(--border);
+  background: var(--surface-muted);
+}
+
+/* ============================================================
+   Modern Web Guidance: Validate Input After Interaction + Branded Select Styling
+   ============================================================ */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.field label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.field .hint {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.field .error-msg {
+  display: none;
+  font-size: 0.8rem;
+  color: var(--danger);
+  margin-top: 2px;
+}
+
+.input,
+.select {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.input::placeholder {
+  color: var(--text-muted);
+}
+
+.input:focus,
+.select:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 20%, transparent);
+}
+
+/* Modern Web Guidance: branded-select-styling (appearance: base-select)
+   Makes every <select> dropdown match our custom combobox and dark/light theme seamlessly */
+@supports (appearance: base-select) {
+  .select,
+  .select::picker(select) {
+    appearance: base-select;
+  }
+
+  .select {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+  }
+
+  .select::picker-icon {
+    color: var(--text-muted);
+    transition: transform 0.15s ease;
+  }
+
+  .select:open::picker-icon {
+    transform: rotate(180deg);
+  }
+
+  .select::picker(select) {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    padding: 4px;
+    margin-block-start: 4px;
+    box-shadow: var(--shadow-md);
+  }
+
+  .select option {
+    padding: 8px 10px;
+    border-radius: 6px;
+    color: var(--text);
+    cursor: pointer;
+  }
+
+  .select option:hover,
+  .select option:focus-visible {
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+
+  .select option:checked {
+    background: var(--surface-hover);
+    font-weight: 600;
+  }
+
+  .select option::checkmark {
+    color: var(--primary);
+  }
+}
+
+:is(.input, .select):is(:user-invalid, .user-invalid-fallback) {
+  border-color: var(--danger);
+  background-color: var(--danger-bg);
+}
+
+:is(.input, .select):is(:user-invalid, .user-invalid-fallback) + .error-msg {
+  display: block;
+}
+
+:is(.input, .select):is(:user-valid, .user-valid-fallback) {
+  border-color: var(--success);
+}
+
+/* ============================================================
+   Buttons, Badges, Cards
+   ============================================================ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--surface-hover);
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-ink);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+}
+
+.btn-ghost {
+  border-color: transparent;
+  background: transparent;
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: var(--surface-hover);
+}
+
+.btn-sm {
+  min-height: 32px;
+  padding: 0 10px;
+  font-size: 0.8rem;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.badge-matched {
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+.badge-review {
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+
+.badge-unmatched {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.badge-neutral {
+  background: var(--surface-hover);
+  color: var(--text-secondary);
+}
+
+.badge-primary {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.badge-category {
+  background: color-mix(in srgb, var(--primary) 12%, var(--surface-muted));
+  color: var(--primary);
+  border: 1px solid color-mix(in srgb, var(--primary) 26%, transparent);
+}
+
+/* ============================================================
+   Modern Web Guidance: Responsive Table with @container queries
+   ============================================================ */
+.table-wrapper {
+  overflow-x: clip;
+  overflow-y: visible;
+  max-inline-size: 100%;
+  container-type: inline-size;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  scroll-margin-top: 72px;
+}
+
+@media (max-width: 1080px) and (min-width: 761px) {
+  .table-wrapper {
+    overflow-x: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  }
+}
+
+.table-wrapper:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.positions-table {
+  width: 100%;
+  min-width: 960px;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.875rem;
+  --label-2: "招录地区 / 类别";
+  --label-3: "人数";
+  --label-4: "专业要求";
+  --label-5: "学历/条件";
+  --label-6: "匹配与备注提示";
+  --label-7: "操作";
+}
+
+.positions-table .col-dept { width: 20%; }
+.positions-table .col-region { width: 11.5%; }
+.positions-table .col-recruit { width: 6.5%; }
+.positions-table .col-major { width: 19%; }
+.positions-table .col-edu { width: 14%; }
+.positions-table .col-match { width: 17%; }
+.positions-table .col-ops { width: 12%; }
+
+/* Modern Web Guidance: single-line-overflow (visual ellipsis only, full text stays in DOM) */
+.single-line-ellipsis {
+  display: block;
+  min-inline-size: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.positions-table caption {
+  caption-side: top;
+  text-align: left;
+  padding: 12px 18px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border);
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: color-mix(in srgb, var(--surface-muted) 80%, var(--surface));
+  font-variant-numeric: tabular-nums;
+}
+
+.positions-table thead {
+  position: sticky;
+  inset-block-start: 56px;
+  z-index: 5;
+  background: var(--surface-muted);
+  box-shadow: 0 2px 6px rgb(15 23 42 / 0.08);
+}
+
+.positions-table thead th {
+  text-align: left;
+  padding: 12px 16px;
+  font-size: 0.78rem;
+  letter-spacing: 0.02em;
+  font-weight: 600;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.positions-table thead th:nth-child(3),
+.positions-table tbody td:nth-child(3) {
+  text-align: center;
+}
+
+.positions-table tbody th,
+.positions-table tbody td {
+  padding: 15px 16px;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+  vertical-align: top;
+  transition: background-color 0.14s ease;
+}
+
+.positions-table tbody tr:nth-child(even) th,
+.positions-table tbody tr:nth-child(even) td {
+  background: var(--row-stripe);
+}
+
+.positions-table tbody th {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  text-align: left;
+  font-weight: 600;
+  background: var(--surface);
+  border-right: 1px solid color-mix(in srgb, var(--border) 75%, transparent);
+  min-width: 215px;
+  max-width: 265px;
+}
+
+.positions-table tbody tr:hover th,
+.positions-table tbody tr:hover td {
+  background: var(--surface-hover);
+}
+
+@media (max-width: 760px) {
+  .table-wrapper {
+    max-block-size: none;
+    overflow-y: visible;
+    overflow-x: clip;
+  }
+}
+
+/* Container query: narrow / mobile stacked cards */
+@container (width < 760px) {
+  .positions-table,
+  .positions-table caption,
+  .positions-table thead,
+  .positions-table tbody,
+  .positions-table tr,
+  .positions-table th,
+  .positions-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .positions-table {
+    min-width: 0;
+    table-layout: auto;
+  }
+
+  .positions-table colgroup {
+    display: none;
+  }
+
+  .positions-table .single-line-ellipsis {
+    white-space: normal;
+  }
+
+  .positions-table caption {
+    box-sizing: border-box;
+    white-space: normal;
+  }
+
+  .positions-table thead {
+    display: none;
+  }
+
+  .positions-table tbody {
+    padding: 10px;
+  }
+
+  .positions-table tbody tr {
+    margin-block-end: 12px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .positions-table tbody th {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 2;
+    min-width: 0;
+    max-width: none;
+    border-right: none;
+    background: var(--surface-muted);
+    border-bottom: 1px solid var(--border);
+    padding: 11px 14px;
+  }
+
+  .positions-table tbody td {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    min-width: 0;
+    max-width: none;
+    overflow-wrap: anywhere;
+    padding: 9px 14px;
+    border-bottom: 1px dashed var(--border);
+    border-right: none !important;
+    text-align: left !important;
+  }
+
+  .positions-table tbody td:last-child {
+    border-bottom: none;
+    background: var(--surface-muted);
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .positions-table td::before {
+    display: block;
+    font-weight: 600;
+    color: var(--text-muted);
+    font-size: 0.78rem;
+  }
+
+  .positions-table td.empty-cell::before {
+    content: none !important;
+  }
+
+  .positions-table td:nth-child(2)::before { content: var(--label-2); }
+  .positions-table td:nth-child(3)::before { content: var(--label-3); }
+  .positions-table td:nth-child(4)::before { content: var(--label-4); }
+  .positions-table td:nth-child(5)::before { content: var(--label-5); }
+  .positions-table td:nth-child(6)::before { content: var(--label-6); }
+  .positions-table td:nth-child(7)::before { content: var(--label-7); }
+}

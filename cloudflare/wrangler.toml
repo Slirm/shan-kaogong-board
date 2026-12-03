@@ -1,0 +1,23 @@
+name = "kaogong-board-api"
+main = "src/index.js"
+compatibility_date = "2025-11-01"
+
+[vars]
+# 生产部署时建议用 `wrangler secret put ADMIN_TOKEN` 和 `wrangler secret put SECRET_KEY` 覆盖
+# 配置飞书自动提醒：`npx.cmd wrangler secret put FEISHU_WEBHOOK`（可选：FEISHU_SECRET / WECOM_WEBHOOK / PUSHPLUS_TOKEN）
+CORS_ORIGIN = "*"
+
+# 免费定时巡检（Cron 使用 UTC 时间：21:00 = 北京时间次日 05:00，仅在每年 10月~次年3月招考发布季运行）
+[triggers]
+crons = ["0 21 * 1,2,3,10,11,12 *"]
+
+# 1. KV 命名空间：同时存放卡密、设备绑定和分片职位表 JSON（完全免费且无需绑信用卡，单值上限 25MB，免费总容量 1GB）
+# 运行 `npx.cmd wrangler kv namespace create ACCESS_KV` 后替换下方 id
+[[kv_namespaces]]
+binding = "ACCESS_KV"
+id = "0f6523f141cc47199e39482a246de541"
+
+# 2. 【可选】R2 对象存储：如果后续省份扩充超过 1GB 且已开通 R2，取消下方注释即可自动切换优先读 R2
+# [[r2_buckets]]
+# binding = "DATA_BUCKET"
+# bucket_name = "kaogong-data"

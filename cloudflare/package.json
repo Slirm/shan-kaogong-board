@@ -1,0 +1,16 @@
+{
+  "name": "kaogong-board-worker",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "upload:kv": "node scripts/upload-kv.mjs",
+    "upload:r2": "node scripts/upload-r2.mjs",
+    "upload:data": "node scripts/upload-kv.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^3.99.0"
+  }
+}
