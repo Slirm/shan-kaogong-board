@@ -84,6 +84,18 @@
       />
     </main>
 
+    <footer class="site-footer">
+      <p class="footer-disclaimer">数据源自各省官方公开招考公告附件，最终报考条件请以官网原文为准</p>
+      <div class="footer-contact">
+        <span>换设备解绑 / 售后咨询：小红书 <strong>@阿琛在努力</strong></span>
+        <span class="footer-sep" aria-hidden="true">｜</span>
+        <span>微信 <code>knife9909</code></span>
+        <button type="button" class="footer-copy-btn" @click="copyWechat">
+          {{ copiedWx ? '已复制' : '复制微信号' }}
+        </button>
+      </div>
+    </footer>
+
     <PositionDialog
       ref="dialogCompRef"
       :mode="dialogMode"
@@ -146,6 +158,17 @@ const majorSuggestions = ref([])
 const dialogCompRef = ref(null)
 const dialogMode = ref('detail')
 const activePosition = ref(null)
+const copiedWx = ref(false)
+
+const copyWechat = async () => {
+  try {
+    await navigator.clipboard.writeText('knife9909')
+    copiedWx.value = true
+    setTimeout(() => { copiedWx.value = false }, 2000)
+  } catch {
+    // 忽略无剪贴板权限时的错误
+  }
+}
 
 const loadBaseData = async () => {
   const data = await loadBoardBootstrap()
@@ -316,9 +339,69 @@ onMounted(async () => {
   width: 100%;
   max-width: 1280px;
   margin: 0 auto;
-  padding: 16px 16px 40px;
+  padding: 16px 16px 28px;
   display: flex;
   flex-direction: column;
   gap: 14px;
+  flex: 1;
+}
+
+.site-footer {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 16px 16px 32px;
+  border-top: 1px dashed var(--border);
+  text-align: center;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.footer-disclaimer {
+  margin: 0;
+}
+
+.footer-contact {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.footer-contact strong {
+  color: var(--text-secondary);
+}
+
+.footer-contact code {
+  background: var(--primary-soft);
+  color: var(--primary);
+  padding: 1px 6px;
+  border-radius: 5px;
+  font-weight: 600;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.footer-sep {
+  opacity: 0.5;
+}
+
+.footer-copy-btn {
+  padding: 1px 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-size: 0.73rem;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+}
+
+.footer-copy-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
 }
 </style>

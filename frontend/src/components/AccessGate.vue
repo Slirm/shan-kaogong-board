@@ -39,6 +39,16 @@
         </button>
       </form>
 
+      <div class="gate-contact">
+        <div>还没有激活码？小红书搜索 <strong>@阿琛在努力</strong> 获取</div>
+        <div class="contact-wx">
+          <span>换设备解绑 / 售后微信：<code>knife9909</code></span>
+          <button type="button" class="copy-wx-btn" @click="copyWechat">
+            {{ copiedWx ? '已复制' : '复制微信号' }}
+          </button>
+        </div>
+      </div>
+
       <div v-if="isDev" class="gate-footer">
         <span class="demo-tip">本地开发演示码：<code>KG-DEMO-2026</code></span>
       </div>
@@ -58,6 +68,17 @@ const formRef = ref(null)
 const code = ref('')
 const loading = ref(false)
 const serverError = ref('')
+const copiedWx = ref(false)
+
+const copyWechat = async () => {
+  try {
+    await navigator.clipboard.writeText('knife9909')
+    copiedWx.value = true
+    setTimeout(() => { copiedWx.value = false }, 2000)
+  } catch {
+    // 忽略无剪贴板权限时的错误
+  }
+}
 
 useFormAriaSync(formRef)
 
@@ -152,6 +173,55 @@ const handleSubmit = async () => {
   width: 100%;
   min-height: 44px;
   font-size: 0.95rem;
+}
+
+.gate-contact {
+  margin-top: 20px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.gate-contact strong {
+  color: var(--text-secondary);
+}
+
+.contact-wx {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.contact-wx code {
+  background: var(--primary-soft);
+  color: var(--primary);
+  padding: 1px 6px;
+  border-radius: 5px;
+  font-weight: 600;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.copy-wx-btn {
+  padding: 2px 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-size: 0.74rem;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+}
+
+.copy-wx-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
 }
 
 .gate-footer {
