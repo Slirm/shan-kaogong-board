@@ -36,6 +36,10 @@
           <div><dt>应届要求</dt><dd>{{ position.fresh_grad_req }}</dd></div>
           <div><dt>基层工作经历</dt><dd>{{ position.work_exp_req }}</dd></div>
           <div><dt>户籍 / 性别</dt><dd>{{ position.hukou_req }} / {{ position.gender_req }}</dd></div>
+          <div v-if="parsedRemarkInfo.jobIntro" class="detail-span-full">
+            <dt>职位简介</dt>
+            <dd class="intro-val">{{ parsedRemarkInfo.jobIntro }}</dd>
+          </div>
         </dl>
 
         <div class="detail-block">
@@ -53,7 +57,7 @@
           <div v-if="position.extracted_flags?.length" class="flag-row">
             <span v-for="flag in position.extracted_flags" :key="flag" class="badge badge-review">{{ flag }}</span>
           </div>
-          <p class="remark-text">{{ position.remark || '无特殊备注' }}</p>
+          <p class="remark-text">{{ parsedRemarkInfo.cleanRemark || '无特殊附加备注' }}</p>
         </div>
       </template>
 
@@ -123,6 +127,38 @@ const emit = defineEmits(['toggle-favorite', 'remove-favorite', 'closed'])
 const dialogRef = ref(null)
 const titleId = useId()
 const exportingCompare = ref(false)
+
+const parsedRemarkInfo = computed(() => {
+  const raw = String(props.position?.remark || '').trim()
+  if (!raw) return { jobIntro: '', cleanRemark: '' }
+
+  const introParts = []
+  const remarkLines = []
+  const lines = raw.split(/\n+/)
+  for (const line of lines) {
+    const t = line.trim()
+    if (!t) continue
+    const m = t.match(/^(?:【(?:职位简介|岗位简介|职位介绍|岗位介绍|工作内容|岗位职责)】|(?:职位简介|岗位简介|职位介绍|岗位介绍|工作内容|岗位职责)[：:])\s*(.*)$/)
+    if (m) {
+      if (m[1].trim()) introParts.push(m[1].trim())
+    } else {
+      // 也兼容同一行中间拼接的【职位简介】
+      const inlineIdx = t.search(/【(?:职位简介|岗位简介|职位介绍|岗位介绍)】/)
+      if (inlineIdx >= 0) {
+        const before = t.slice(0, inlineIdx).trim().replace(/[；;。\s]+$/, '')
+        const after = t.slice(inlineIdx).replace(/^【(?:职位简介|岗位简介|职位介绍|岗位介绍)】\s*/, '').trim()
+        if (before) remarkLines.push(before)
+        if (after) introParts.push(after)
+      } else {
+        remarkLines.push(t)
+      }
+    }
+  }
+  return {
+    jobIntro: introParts.join('；'),
+    cleanRemark: remarkLines.join('\n'),
+  }
+})
 
 const parsedMajorSegments = computed(() => {
   const raw = String(props.position?.major_raw || '不限').trim()
@@ -209,6 +245,17 @@ defineExpose({ open, close })
 .detail-grid dd {
   margin: 2px 0 0;
   font-size: 0.9rem;
+}
+
+.detail-span-full {
+  grid-column: 1 / -1;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border);
+}
+
+.intro-val {
+  line-height: 1.55;
+  color: var(--text-secondary);
 }
 
 .detail-block {

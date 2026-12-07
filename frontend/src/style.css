@@ -470,6 +470,13 @@ dialog::backdrop {
   background: color-mix(in srgb, var(--primary) 12%, var(--surface-muted));
   color: var(--primary);
   border: 1px solid color-mix(in srgb, var(--primary) 26%, transparent);
+  white-space: normal;
+  max-width: 100%;
+  line-height: 1.35;
+  border-radius: 8px;
+  padding: 3px 8px;
+  text-align: left;
+  word-break: break-word;
 }
 
 /* ============================================================
@@ -516,11 +523,11 @@ dialog::backdrop {
 }
 
 .positions-table .col-dept { width: 20%; }
-.positions-table .col-region { width: 11.5%; }
+.positions-table .col-region { width: 13%; }
 .positions-table .col-recruit { width: 6.5%; }
-.positions-table .col-major { width: 19%; }
+.positions-table .col-major { width: 18%; }
 .positions-table .col-edu { width: 14%; }
-.positions-table .col-match { width: 17%; }
+.positions-table .col-match { width: 16.5%; }
 .positions-table .col-ops { width: 12%; }
 
 /* Modern Web Guidance: single-line-overflow (visual ellipsis only, full text stays in DOM) */
