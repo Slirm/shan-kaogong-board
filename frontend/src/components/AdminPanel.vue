@@ -130,15 +130,51 @@
 
         <div class="card panel-pad">
           <div class="panel-head">
-            <h2>已有卡密列表（{{ codes.length }}）</h2>
-            <button type="button" class="btn btn-sm" @click="loadCodes">刷新</button>
+            <h2>已有卡密列表（{{ filteredCodes.length }} / {{ codes.length }}）</h2>
+            <div class="ops">
+              <button
+                type="button"
+                class="btn btn-sm"
+                :class="{ 'btn-primary': codeFilter === 'all' }"
+                @click="codeFilter = 'all'"
+              >
+                全部 ({{ codeStats.all }})
+              </button>
+              <button
+                type="button"
+                class="btn btn-sm"
+                :class="{ 'btn-primary': codeFilter === 'unissued' }"
+                @click="codeFilter = 'unissued'"
+              >
+                未发出库存 ({{ codeStats.unissued }})
+              </button>
+              <button
+                type="button"
+                class="btn btn-sm"
+                :class="{ 'btn-primary': codeFilter === 'issued' }"
+                @click="codeFilter = 'issued'"
+              >
+                已发出 ({{ codeStats.issued }})
+              </button>
+              <button
+                type="button"
+                class="btn btn-sm"
+                :class="{ 'btn-primary': codeFilter === 'activated' }"
+                @click="codeFilter = 'activated'"
+              >
+                已激活 ({{ codeStats.activated }})
+              </button>
+              <button type="button" class="btn btn-sm" @click="loadCodes">刷新</button>
+            </div>
           </div>
+          <p v-if="issueToast" class="msg-ok" style="margin: 0 0 12px;">{{ issueToast }}</p>
           <div class="simple-table-wrap">
             <table class="simple-table">
               <thead>
                 <tr>
                   <th>激活码</th>
-                  <th>状态</th>
+                  <th>发货状态</th>
+                  <th>启用状态</th>
                   <th>已绑设备</th>
                   <th>有效期至</th>
                   <th>备注</th>
@@ -146,8 +182,18 @@
                 </tr>
               </thead>
               <tbody>
-                <tr v-for="c in codes" :key="c.id">
+                <tr v-if="filteredCodes.length === 0">
+                  <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 24px;">
+                    当前筛选分类下暂无卡密
+                  </td>
+                </tr>
+                <tr v-for="c in filteredCodes" :key="c.id">
                   <td><code>{{ c.code }}</code></td>
+                  <td>
+                    <span v-if="c.devices_used > 0" class="badge badge-matched">已激活</span>
+                    <span v-else-if="c.is_issued" class="badge badge-review">已发出</span>
+                    <span v-else class="badge badge-primary">未发出</span>
+                  </td>
                   <td>
                     <span class="badge" :class="c.is_active ? 'badge-matched' : 'badge-unmatched'">
                       {{ c.is_active ? '启用中' : '已停用' }}
@@ -158,6 +204,23 @@
                   <td>{{ c.note || '—' }}</td>
                   <td>
                     <div class="ops">
+                      <button
+                        v-if="c.is_active"
+                        type="button"
+                        class="btn btn-sm"
+                        :class="{ 'btn-primary': !c.is_issued && c.devices_used === 0 }"
+                        @click="copyAndIssue(c)"
+                      >
+                        {{ c.is_issued ? '再次复制话术' : '复制并发出' }}
+                      </button>
+                      <button
+                        v-if="c.is_issued && c.devices_used === 0"
+                        type="button"
+                        class="btn btn-ghost btn-sm"
+                        @click="markIssued(c, false)"
+                      >
+                        标为未发
+                      </button>
                       <button type="button" class="btn btn-sm" @click="toggleCode(c.id)">
                         {{ c.is_active ? '停用' : '启用' }}
                       </button>
@@ -481,7 +544,7 @@
 </template>
 
 <script setup>
-import { onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import { apiFetch, getAdminToken, IS_SERVERLESS, setAdminToken } from '../api/client'
 import { useFormAriaSync } from '../composables/useFormAria'
 
@@ -512,7 +575,63 @@ const publishMsg = ref('')
 const publishErr = ref('')
 
 const codes = ref([])
+const codeFilter = ref('all')
+const issueToast = ref('')
 const generating = ref(false)
+
+const codeStats = computed(() => {
+  const all = codes.value.length
+  const unissued = codes.value.filter((c) => !c.is_issued && (c.devices_used || 0) === 0).length
+  const issued = codes.value.filter((c) => c.is_issued || (c.devices_used || 0) > 0).length
+  const activated = codes.value.filter((c) => (c.devices_used || 0) > 0).length
+  return { all, unissued, issued, activated }
+})
+
+const filteredCodes = computed(() => {
+  if (codeFilter.value === 'unissued') {
+    return codes.value.filter((c) => !c.is_issued && (c.devices_used || 0) === 0)
+  }
+  if (codeFilter.value === 'issued') {
+    return codes.value.filter((c) => c.is_issued || (c.devices_used || 0) > 0)
+  }
+  if (codeFilter.value === 'activated') {
+    return codes.value.filter((c) => (c.devices_used || 0) > 0)
+  }
+  return codes.value
+})
+
+const markIssued = async (c, issued) => {
+  await apiFetch(`/api/admin/codes/${encodeURIComponent(c.id)}/issue`, {
+    method: 'PATCH',
+    admin: true,
+    body: { issued },
+  })
+  await loadCodes()
+}
+
+const copyAndIssue = async (c) => {
+  const origin = window.location.origin
+  const msg = [
+    '感谢支持！您的专属选岗激活码已生成：',
+    `访问网址：${origin}/`,
+    `专属激活码：${c.code}`,
+    '（建议复制到手机自带浏览器或电脑浏览器打开，一次验证长期免登，单码支持绑定 2 台设备，换设备解绑随时联系客服~）',
+  ].join('\n')
+
+  try {
+    await navigator.clipboard.writeText(msg)
+  } catch {
+    // 忽略无剪贴板权限时的报错
+  }
+
+  if (!c.is_issued) {
+    await markIssued(c, true)
+  }
+  issueToast.value = `已复制「${c.code}」发货话术并标记为「已发出」，直接切回千帆粘贴即可！`
+  setTimeout(() => {
+    issueToast.value = ''
+  }, 4500)
+}
 const newlyCreated = ref([])
 const copied = ref(false)
 const batchForm = reactive({

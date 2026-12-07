@@ -220,6 +220,10 @@ export default {
         }
         devices.push(deviceId)
         record.devices = devices
+        if (!record.is_issued) {
+          record.is_issued = true
+          record.issued_at = new Date(Date.now() + 8 * 3600 * 1000).toISOString().replace('T', ' ').slice(0, 19)
+        }
         await env.ACCESS_KV.put(`code:${cleanCode}`, JSON.stringify(record))
       }
 
@@ -306,6 +310,8 @@ export default {
             devices_used: (rec.devices || []).length,
             expires_at: rec.expires_at,
             is_active: rec.is_active ? 1 : 0,
+            is_issued: (rec.is_issued || (rec.devices || []).length > 0) ? 1 : 0,
+            issued_at: rec.issued_at || '',
             created_at: rec.created_at || '',
           }
         })
@@ -334,6 +340,8 @@ export default {
           max_devices: maxDevices,
           expires_at: expiresAt,
           is_active: true,
+          is_issued: false,
+          issued_at: '',
           devices: [],
           created_at: createdAt,
         }
@@ -354,6 +362,29 @@ export default {
       rec.is_active = !rec.is_active
       await env.ACCESS_KV.put(`code:${code}`, JSON.stringify(rec))
       return jsonResp({ id: code, is_active: rec.is_active ? 1 : 0 }, 200, env, request)
+    }
+
+    const issueMatch = path.match(/^\/api\/admin\/codes\/([^/]+)\/issue$/)
+    if (issueMatch && request.method === 'PATCH') {
+      const err = await requireAdmin(request, env)
+      if (err) return err
+      const code = decodeURIComponent(issueMatch[1]).toUpperCase()
+      const raw = await env.ACCESS_KV.get(`code:${code}`)
+      if (!raw) return jsonResp({ detail: '卡密不存在' }, 404, env, request)
+      const body = await request.json().catch(() => ({}))
+      const rec = JSON.parse(raw)
+      const nextIssued = typeof body.issued === 'boolean' ? body.issued : !rec.is_issued
+      rec.is_issued = nextIssued
+      rec.issued_at = nextIssued
+        ? new Date(Date.now() + 8 * 3600 * 1000).toISOString().replace('T', ' ').slice(0, 19)
+        : ''
+      await env.ACCESS_KV.put(`code:${code}`, JSON.stringify(rec))
+      return jsonResp(
+        { id: code, is_issued: rec.is_issued ? 1 : 0, issued_at: rec.issued_at },
+        200,
+        env,
+        request
+      )
     }
 
     const clearDevMatch = path.match(/^\/api\/admin\/codes\/([^/]+)\/devices$/)
