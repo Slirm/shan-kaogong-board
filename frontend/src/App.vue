@@ -87,7 +87,7 @@
     <footer class="site-footer">
       <p class="footer-disclaimer">数据源自各省官方公开招考公告附件，最终报考条件请以官网原文为准</p>
       <div class="footer-contact">
-        <span>换设备解绑 / 售后咨询：小红书 <strong>@阿琛在努力</strong></span>
+        <span>换设备解绑 / 售后咨询：小红书 <strong>@林霖漆</strong></span>
         <span class="footer-sep" aria-hidden="true">｜</span>
         <span>微信 <code>knife9909</code></span>
       </div>

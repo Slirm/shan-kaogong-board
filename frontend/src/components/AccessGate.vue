@@ -38,7 +38,7 @@
       </form>
 
       <div class="gate-contact">
-        <div>还没有激活码？小红书搜索 <strong>@阿琛在努力</strong> 获取</div>
+        <div>还没有激活码？小红书搜索 <strong>@林霖漆</strong> 获取</div>
         <div class="contact-wx">
           <span>换设备解绑 / 售后微信：<code>knife9909</code></span>
         </div>
