@@ -90,9 +90,6 @@
         <span>换设备解绑 / 售后咨询：小红书 <strong>@阿琛在努力</strong></span>
         <span class="footer-sep" aria-hidden="true">｜</span>
         <span>微信 <code>knife9909</code></span>
-        <button type="button" class="footer-copy-btn" @click="copyWechat">
-          {{ copiedWx ? '已复制' : '复制微信号' }}
-        </button>
       </div>
     </footer>
 
@@ -158,17 +155,6 @@ const majorSuggestions = ref([])
 const dialogCompRef = ref(null)
 const dialogMode = ref('detail')
 const activePosition = ref(null)
-const copiedWx = ref(false)
-
-const copyWechat = async () => {
-  try {
-    await navigator.clipboard.writeText('knife9909')
-    copiedWx.value = true
-    setTimeout(() => { copiedWx.value = false }, 2000)
-  } catch {
-    // 忽略无剪贴板权限时的错误
-  }
-}
 
 const loadBaseData = async () => {
   const data = await loadBoardBootstrap()
@@ -387,21 +373,5 @@ onMounted(async () => {
 
 .footer-sep {
   opacity: 0.5;
-}
-
-.footer-copy-btn {
-  padding: 1px 8px;
-  border: 1px solid var(--border-strong);
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--text-secondary);
-  font-size: 0.73rem;
-  cursor: pointer;
-  transition: border-color 0.15s, color 0.15s;
-}
-
-.footer-copy-btn:hover {
-  border-color: var(--primary);
-  color: var(--primary);
 }
 </style>

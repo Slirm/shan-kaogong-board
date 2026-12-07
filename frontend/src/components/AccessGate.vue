@@ -12,7 +12,6 @@
       <form ref="formRef" class="gate-form" @submit.prevent="handleSubmit" novalidate>
         <div class="field">
           <label for="access-code-input">请输入专属激活码</label>
-          <span id="code-hint" class="hint">不区分大小写，单码支持绑定 2 台常用设备，一次验证长期免登</span>
           <input
             id="access-code-input"
             v-model="code"
@@ -23,7 +22,6 @@
             pattern="[A-Za-z0-9\-]{6,32}"
             autocomplete="off"
             placeholder="请输入激活码（如 VIP-XXXX-XXXX）"
-            aria-describedby="code-hint"
             data-error="code-error"
             autofocus
           />
@@ -43,9 +41,6 @@
         <div>还没有激活码？小红书搜索 <strong>@阿琛在努力</strong> 获取</div>
         <div class="contact-wx">
           <span>换设备解绑 / 售后微信：<code>knife9909</code></span>
-          <button type="button" class="copy-wx-btn" @click="copyWechat">
-            {{ copiedWx ? '已复制' : '复制微信号' }}
-          </button>
         </div>
       </div>
 
@@ -68,17 +63,6 @@ const formRef = ref(null)
 const code = ref('')
 const loading = ref(false)
 const serverError = ref('')
-const copiedWx = ref(false)
-
-const copyWechat = async () => {
-  try {
-    await navigator.clipboard.writeText('knife9909')
-    copiedWx.value = true
-    setTimeout(() => { copiedWx.value = false }, 2000)
-  } catch {
-    // 忽略无剪贴板权限时的错误
-  }
-}
 
 useFormAriaSync(formRef)
 
@@ -206,22 +190,6 @@ const handleSubmit = async () => {
   border-radius: 5px;
   font-weight: 600;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-}
-
-.copy-wx-btn {
-  padding: 2px 8px;
-  border: 1px solid var(--border-strong);
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--text-secondary);
-  font-size: 0.74rem;
-  cursor: pointer;
-  transition: border-color 0.15s, color 0.15s;
-}
-
-.copy-wx-btn:hover {
-  border-color: var(--primary);
-  color: var(--primary);
 }
 
 .gate-footer {
