@@ -120,6 +120,8 @@ const theme = ref(localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light')
 const applyTheme = (mode) => {
   theme.value = mode
   document.documentElement.setAttribute('data-theme', mode)
+  const meta = document.querySelector('meta[name="color-scheme"]')
+  if (meta) meta.setAttribute('content', mode === 'dark' ? 'dark' : 'only light')
   try {
     localStorage.setItem(THEME_KEY, mode)
   } catch {
@@ -254,14 +256,14 @@ onMounted(async () => {
 .brand-badge {
   width: 36px;
   height: 36px;
-  border-radius: 10px;
-  background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+  border-radius: 11px;
+  background: linear-gradient(135deg, #0ea5e9, #2563eb);
   color: #fff;
   display: grid;
   place-items: center;
   font-weight: 700;
   font-size: 0.96rem;
-  box-shadow: 0 4px 12px rgb(37 99 235 / 0.3);
+  box-shadow: 0 4px 14px rgb(14 165 233 / 0.32);
 }
 
 .access-meta {

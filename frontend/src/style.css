@@ -1,54 +1,54 @@
 /* ============================================================
-   默认精致浅色主题（支持通过 data-theme="dark" 一键切换深色）
+   清新天青白浅色主题（默认，防浏览器自动深色反色；支持 data-theme="dark" 切换）
    ============================================================ */
 :root {
-  color-scheme: light;
+  color-scheme: only light;
 
-  --bg-light: #f5f7fb;
+  --bg-light: #f3f8ff;
   --bg-dark: #0b1120;
   --surface-light: #ffffff;
   --surface-dark: #111a2e;
-  --surface-muted-light: #f8fafd;
+  --surface-muted-light: #f0f7ff;
   --surface-muted-dark: #172238;
-  --surface-hover-light: #f1f6ff;
+  --surface-hover-light: #e6f2ff;
   --surface-hover-dark: #1c2a45;
-  --row-stripe-light: #fbfcfe;
+  --row-stripe-light: #f9fcff;
   --row-stripe-dark: rgb(255 255 255 / 0.018);
-  --border-light: #e5eaf3;
+  --border-light: #dce8f8;
   --border-dark: #22304a;
-  --border-strong-light: #cfd8e6;
+  --border-strong-light: #bdd4f2;
   --border-strong-dark: #334566;
   --text-light: #0f172a;
   --text-dark: #f1f5f9;
   --text-secondary-light: #334155;
   --text-secondary-dark: #cbd5e1;
-  --text-muted-light: #64748b;
+  --text-muted-light: #5b708b;
   --text-muted-dark: #8ea0bc;
-  --primary-light: #2563eb;
+  --primary-light: #0284c7;
   --primary-dark: #60a5fa;
-  --primary-hover-light: #1d4ed8;
+  --primary-hover-light: #0369a1;
   --primary-hover-dark: #3b82f6;
-  --primary-soft-light: #eef4ff;
+  --primary-soft-light: #e0f2fe;
   --primary-soft-dark: rgb(59 130 246 / 0.16);
   --primary-ink-light: #ffffff;
   --primary-ink-dark: #0b1120;
-  --success-light: #047857;
+  --success-light: #059669;
   --success-dark: #34d399;
-  --success-bg-light: #ecfdf5;
+  --success-bg-light: #dcfce7;
   --success-bg-dark: rgb(16 185 129 / 0.14);
   --warning-light: #b45309;
   --warning-dark: #fbbf24;
-  --warning-bg-light: #fffbeb;
+  --warning-bg-light: #fef3c7;
   --warning-bg-dark: rgb(245 158 11 / 0.14);
-  --warning-border-light: #fde68a;
+  --warning-border-light: #fcd34d;
   --warning-border-dark: rgb(245 158 11 / 0.35);
-  --danger-light: #be123c;
+  --danger-light: #e11d48;
   --danger-dark: #fb7185;
-  --danger-bg-light: #fff1f2;
+  --danger-bg-light: #ffe4e6;
   --danger-bg-dark: rgb(244 63 94 / 0.14);
-  --topbar-bg-light: rgb(255 255 255 / 0.9);
+  --topbar-bg-light: rgb(255 255 255 / 0.92);
   --topbar-bg-dark: rgb(11 17 32 / 0.86);
-  --scrollbar-thumb-light: #cbd5e1;
+  --scrollbar-thumb-light: #bae6fd;
   --scrollbar-thumb-dark: #334566;
   --scrollbar-track-light: transparent;
   --scrollbar-track-dark: transparent;
@@ -78,10 +78,10 @@
   --scrollbar-thumb: var(--scrollbar-thumb-light);
   --scrollbar-track: var(--scrollbar-track-light);
 
-  --radius: 14px;
-  --radius-sm: 9px;
-  --shadow-sm: 0 1px 2px rgb(15 23 42 / 0.04), 0 4px 12px -4px rgb(15 23 42 / 0.05);
-  --shadow-md: 0 12px 32px -8px rgb(15 23 42 / 0.12);
+  --radius: 16px;
+  --radius-sm: 10px;
+  --shadow-sm: 0 2px 10px -2px rgb(2 132 199 / 0.06), 0 1px 3px rgb(15 23 42 / 0.04);
+  --shadow-md: 0 14px 36px -8px rgb(2 132 199 / 0.14);
 
   accent-color: var(--primary);
   scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
@@ -147,7 +147,9 @@ body {
   min-height: 100dvh;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   background-color: var(--bg);
-  background-image: radial-gradient(ellipse 80% 420px at 50% -140px, color-mix(in srgb, var(--primary) 11%, transparent), transparent);
+  background-image:
+    radial-gradient(ellipse 85% 380px at 18% -90px, color-mix(in srgb, #38bdf8 20%, transparent), transparent 65%),
+    radial-gradient(ellipse 70% 340px at 85% -60px, color-mix(in srgb, #34d399 14%, transparent), transparent 65%);
   background-attachment: fixed;
   color: var(--text);
   line-height: 1.5;
