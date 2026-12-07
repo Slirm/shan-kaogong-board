@@ -209,11 +209,15 @@
           </tr>
           <tr v-for="pos in items" :key="pos.id">
             <th scope="row">
-              <div class="pos-title single-line-ellipsis" :title="pos.position_name">{{ pos.position_name }}</div>
-              <div class="pos-dept single-line-ellipsis" :title="pos.department">{{ pos.department }}</div>
-              <div v-if="pos.position_code || pos.area_code" class="pos-code single-line-ellipsis">
-                <span v-if="pos.position_code">职位代码：{{ pos.position_code }}</span>
-                <span v-if="pos.area_code"> · 地区代码：{{ pos.area_code }}</span>
+              <div class="pos-title" :title="pos.position_name">{{ pos.position_name }}</div>
+              <div class="pos-dept" :title="pos.department">{{ pos.department }}</div>
+              <div
+                v-if="pos.position_code || pos.area_code"
+                class="pos-code"
+                :title="[pos.position_code ? `职位代码：${pos.position_code}` : '', pos.area_code ? `地区代码：${pos.area_code}` : ''].filter(Boolean).join(' · ')"
+              >
+                <span v-if="pos.position_code" class="code-item">职位代码：{{ pos.position_code }}</span>
+                <span v-if="pos.area_code" class="code-item">地区代码：{{ pos.area_code }}</span>
               </div>
             </th>
             <td>
@@ -1109,21 +1113,33 @@ defineExpose({ refresh: fetchPositions })
 .pos-title {
   color: var(--text);
   font-size: 0.92rem;
+  line-height: 1.42;
+  word-break: break-word;
 }
 
 .pos-dept {
   font-weight: 400;
   color: var(--text-secondary);
   font-size: 0.82rem;
-  margin-top: 2px;
+  line-height: 1.42;
+  margin-top: 3px;
+  word-break: break-word;
 }
 
 .pos-code {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
   font-weight: 400;
   color: var(--text-muted);
   font-size: 0.75rem;
-  margin-top: 4px;
+  line-height: 1.45;
+  margin-top: 5px;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.code-item {
+  white-space: nowrap;
 }
 
 .region-meta-badges {
