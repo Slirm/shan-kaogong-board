@@ -42,6 +42,14 @@
           >
             招考公告
           </button>
+          <button
+            type="button"
+            class="theme-btn"
+            :title="theme === 'light' ? '切换到深色模式' : '切换到浅色模式'"
+            @click="toggleTheme"
+          >
+            {{ theme === 'light' ? '🌙' : '☀️' }}
+          </button>
         </nav>
       </div>
     </header>
@@ -106,6 +114,20 @@ const { profile, favorites, toggleFavorite, isFavorited, resetProfile } = usePro
 
 const ADMIN_ENTRY_KEY = (import.meta.env.VITE_ADMIN_ENTRY || 'kaogong-admin').trim()
 const hasAdminEntry = () => new URLSearchParams(window.location.search).get('ops') === ADMIN_ENTRY_KEY
+
+const THEME_KEY = 'kg_theme'
+const theme = ref(localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light')
+const applyTheme = (mode) => {
+  theme.value = mode
+  document.documentElement.setAttribute('data-theme', mode)
+  try {
+    localStorage.setItem(THEME_KEY, mode)
+  } catch {
+    // 忽略隐私模式写入失败
+  }
+}
+applyTheme(theme.value)
+const toggleTheme = () => applyTheme(theme.value === 'light' ? 'dark' : 'light')
 
 const viewMode = ref(hasAdminEntry() ? 'admin' : 'board')
 const accessInfo = ref(null)
@@ -268,6 +290,24 @@ onMounted(async () => {
 .nav-btn.active {
   background: var(--primary-soft);
   color: var(--primary);
+}
+
+.theme-btn {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  cursor: pointer;
+  font-size: 0.95rem;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+
+.theme-btn:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-muted);
 }
 
 .main-content {
