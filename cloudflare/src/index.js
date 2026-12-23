@@ -169,7 +169,7 @@ async function serveDataJson(env, request, key, cacheSeconds = 300) {
     headers: {
       ...JSON_HEADERS,
       ...corsHeaders(env, request),
-      'Cache-Control': `private, max-age=${cacheSeconds}`,
+      'Cache-Control': `public, max-age=${cacheSeconds}`,
     },
   })
 }
@@ -266,23 +266,17 @@ export default {
       )
     }
 
-    // 2. 受卡密鉴权保护的分片 JSON 数据接口（优先读 R2，未绑 R2 时自动回退到免费 KV，免绑信用卡）
+    // 2. 公开分片 JSON 数据接口（优先读 R2，未绑 R2 时自动回退到免费 KV）
     if (path === '/api/data/manifest.json' && request.method === 'GET') {
-      const auth = await requireAccess(request, env)
-      if (auth.error) return auth.error
       return serveDataJson(env, request, 'manifest.json', 300)
     }
 
     if (path === '/api/data/announcements.json' && request.method === 'GET') {
-      const auth = await requireAccess(request, env)
-      if (auth.error) return auth.error
       return serveDataJson(env, request, 'announcements.json', 300)
     }
 
     const regionMatch = path.match(/^\/api\/data\/regions\/([a-z0-9_-]+)\.json$/)
     if (regionMatch && request.method === 'GET') {
-      const auth = await requireAccess(request, env)
-      if (auth.error) return auth.error
       return serveDataJson(env, request, `regions/${regionMatch[1]}.json`, 600)
     }
 

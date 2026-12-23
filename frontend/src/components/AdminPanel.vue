@@ -3,7 +3,7 @@
     <header class="admin-topbar card">
       <div>
         <h1>管理员工作台</h1>
-        <p class="admin-sub">私域卡密批量生成 · 官方 Excel 职位表智能映射入库 · 招考公告维护</p>
+        <p class="admin-sub">飞书公告巡检哨兵 · 官方 Excel 职位表智能映射入库 · 招考公告维护</p>
       </div>
       <div class="admin-top-actions">
         <button type="button" class="btn btn-sm" @click="$emit('back')">返回看板</button>
@@ -46,11 +46,8 @@
     <template v-else>
       <nav class="admin-tabs">
         <template v-if="IS_SERVERLESS">
-          <button type="button" class="btn" :class="{ 'btn-primary': tab === 'codes' }" @click="tab = 'codes'">
-            1. 私域卡密管理
-          </button>
           <button type="button" class="btn" :class="{ 'btn-primary': tab === 'monitor' }" @click="openMonitorTab">
-            2. 飞书公告哨兵
+            飞书公告哨兵
           </button>
         </template>
         <template v-else>
@@ -66,12 +63,12 @@
         </template>
       </nav>
       <p v-if="IS_SERVERLESS" class="serverless-hint">
-        当前运行在 Cloudflare 零成本线上模式：可在此管理卡密与飞书定时巡检哨兵；更新省考职位表请在本地后台导入后点「一键同步到公网」。
+        当前运行在 Cloudflare 零成本线上模式：可在此查看并手动触发飞书公告定时巡检；更新省考职位表请在本地后台导入后点「一键同步到公网」。
       </p>
       <div v-else-if="tab === 'excel'" class="card publish-bar">
         <div>
           <strong>本地数据加工模式</strong>
-          <p class="admin-sub">导入新省份 Excel/ZIP 或维护招考公告后，点右侧按钮即可直接同步到公网看板（发卡密请前往公网后台）。</p>
+          <p class="admin-sub">导入新省份 Excel/ZIP 或维护招考公告后，点右侧按钮即可直接同步到公网看板。</p>
         </div>
         <button
           type="button"
@@ -569,7 +566,7 @@ useFormAriaSync(loginFormRef)
 const loggedIn = ref(false)
 const tokenInput = ref('')
 const loginError = ref('')
-const tab = ref(IS_SERVERLESS ? 'codes' : 'excel')
+const tab = ref(IS_SERVERLESS ? 'monitor' : 'excel')
 const publishing = ref(false)
 const publishMsg = ref('')
 const publishErr = ref('')
@@ -726,7 +723,9 @@ const handleLogin = async () => {
   try {
     await apiFetch('/api/admin/login', { method: 'POST', admin: true })
     loggedIn.value = true
-    await loadCodes()
+    if (IS_SERVERLESS) {
+      await loadMonitorStatus()
+    }
   } catch (err) {
     setAdminToken('')
     loginError.value = err.message || '口令验证失败'
@@ -936,7 +935,7 @@ onMounted(async () => {
       await apiFetch('/api/admin/login', { method: 'POST', admin: true })
       loggedIn.value = true
       if (IS_SERVERLESS) {
-        await loadCodes()
+        await loadMonitorStatus()
       }
     } catch {
       setAdminToken('')

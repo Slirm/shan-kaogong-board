@@ -2,18 +2,7 @@
   <!-- 管理员工作台模式 -->
   <AdminPanel v-if="viewMode === 'admin'" @back="exitAdmin" />
 
-  <!-- 自动校验本地缓存激活码中，避免闪现登录框 -->
-  <div v-else-if="checkingAuth" class="auth-loading">
-    正在恢复授权状态...
-  </div>
-
-  <!-- 未验码：纯卡密门禁 -->
-  <AccessGate
-    v-else-if="!accessInfo"
-    @unlocked="onUnlocked"
-  />
-
-  <!-- 已验码：考生主看板 -->
+  <!-- 考生主看板（公开直开） -->
   <div v-else class="app-shell">
     <header class="topbar">
       <div class="topbar-inner">
@@ -21,7 +10,6 @@
           <span class="brand-badge" aria-hidden="true">公</span>
           <div>
             <strong>考公省考智能选岗看板</strong>
-            <div class="access-meta">已授权：{{ accessInfo.code }}</div>
           </div>
         </div>
 
@@ -87,7 +75,7 @@
     <footer class="site-footer">
       <p class="footer-disclaimer">数据源自各省官方公开招考公告附件，最终报考条件请以官网原文为准</p>
       <div class="footer-contact">
-        <span>换设备解绑 / 售后咨询：小红书 <strong>@林霖漆</strong></span>
+        <span>问题反馈 / 交流咨询：小红书 <strong>@林霖漆</strong></span>
         <span class="footer-sep" aria-hidden="true">｜</span>
         <span>微信 <code>knife9909</code></span>
       </div>
@@ -107,10 +95,8 @@
 
 <script setup>
 import { defineAsyncComponent, onMounted, ref } from 'vue'
-import { apiFetch, getAccessToken, setAccessToken } from './api/client'
 import { clearDataCache, loadBoardBootstrap } from './services/dataService'
 import { useProfile } from './composables/useProfile'
-import AccessGate from './components/AccessGate.vue'
 import ProfileBar from './components/ProfileBar.vue'
 import PositionBoard from './components/PositionBoard.vue'
 import AnnouncementTab from './components/AnnouncementTab.vue'
@@ -141,8 +127,6 @@ applyTheme(theme.value)
 const toggleTheme = () => applyTheme(theme.value === 'light' ? 'dark' : 'light')
 
 const viewMode = ref(hasAdminEntry() ? 'admin' : 'board')
-const accessInfo = ref(null)
-const checkingAuth = ref(Boolean(getAccessToken()) && !hasAdminEntry())
 const activeTab = ref('positions')
 const jumpTarget = ref(null)
 
@@ -165,20 +149,13 @@ const loadBaseData = async () => {
   majorSuggestions.value = data.majors
 }
 
-const onUnlocked = async (info) => {
-  accessInfo.value = info
-  await loadBaseData()
-}
-
 const exitAdmin = async () => {
   viewMode.value = 'board'
   if (hasAdminEntry()) {
     window.history.replaceState({}, '', window.location.pathname)
   }
-  if (accessInfo.value) {
-    clearDataCache()
-    await loadBaseData()
-  }
+  clearDataCache()
+  await loadBaseData()
 }
 
 const openDetail = (pos) => {
@@ -202,34 +179,13 @@ const handleJumpRegion = (payload) => {
 }
 
 onMounted(async () => {
-  if (getAccessToken()) {
-    try {
-      const me = await apiFetch('/api/access/me')
-      accessInfo.value = me
-      await loadBaseData()
-    } catch (err) {
-      // 仅在服务端明确返回未授权/已失效（401/403）时清理缓存，避免弱网波动导致用户重输卡密
-      if (err?.status === 401 || err?.status === 403) {
-        setAccessToken('')
-      }
-    } finally {
-      checkingAuth.value = false
-    }
-  } else {
-    checkingAuth.value = false
+  if (viewMode.value === 'board') {
+    await loadBaseData()
   }
 })
 </script>
 
 <style scoped>
-.auth-loading {
-  min-height: 100dvh;
-  display: grid;
-  place-items: center;
-  color: var(--text-muted);
-  font-size: 0.92rem;
-}
-
 .app-shell {
   min-height: 100dvh;
   display: flex;
@@ -273,11 +229,6 @@ onMounted(async () => {
   font-weight: 700;
   font-size: 0.96rem;
   box-shadow: 0 4px 14px rgb(14 165 233 / 0.32);
-}
-
-.access-meta {
-  font-size: 0.74rem;
-  color: var(--text-muted);
 }
 
 .main-nav {

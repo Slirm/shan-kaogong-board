@@ -1,8 +1,7 @@
 from typing import Dict, List, Optional
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter
 from pydantic import BaseModel, Field
 
-from app.auth import require_access
 from app.config import TARGET_REGIONS
 from app.database import db_session
 from app.majors import MAJOR_TAXONOMY, is_unlimited_major_for_education
@@ -49,7 +48,7 @@ def _infer_scope_note(region_code: str, position_count: int) -> str:
 
 
 @router.get("/regions")
-def list_regions(exam_year: Optional[int] = None, _: dict = Depends(require_access)):
+def list_regions(exam_year: Optional[int] = None):
     with db_session() as conn:
         year_rows = conn.execute(
             "SELECT DISTINCT exam_year FROM positions WHERE exam_year IS NOT NULL ORDER BY exam_year DESC"
@@ -154,7 +153,7 @@ def list_regions(exam_year: Optional[int] = None, _: dict = Depends(require_acce
 
 
 @router.get("/majors/suggestions")
-def list_major_suggestions(_: dict = Depends(require_access)):
+def list_major_suggestions():
     majors = set()
     for cat, info in MAJOR_TAXONOMY.items():
         majors.add(cat)
@@ -164,7 +163,7 @@ def list_major_suggestions(_: dict = Depends(require_access)):
 
 
 @router.get("/announcements")
-def list_announcements(region_code: Optional[str] = None, _: dict = Depends(require_access)):
+def list_announcements(region_code: Optional[str] = None):
     with db_session() as conn:
         if region_code:
             rows = conn.execute(
@@ -179,7 +178,7 @@ def list_announcements(region_code: Optional[str] = None, _: dict = Depends(requ
 
 
 @router.post("/positions/search")
-def search_positions(body: PositionSearchRequest, _: dict = Depends(require_access)):
+def search_positions(body: PositionSearchRequest):
     where = ["1=1"]
     params: list = []
 
